@@ -1,0 +1,62 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:17:07Z origen=t8/INC-807_arreglo
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:16:12 scn=11381113
+-- Órdenes ejecutadas:
+   printf 'ALTER SESSION SET ddl_lock_timeout = 120;\nSET TIMING ON ECHO ON\n@/tmp/t8/mantenimiento_807.sql\nEXIT\n' | docker exec -i "$CONT" bash -c 'cat > /tmp/t8/mantenimiento_807_con_espera.sql';
+   docker exec -e NLS_LANG "$CONT" sqlplus -L "$(u8c)" @/tmp/t8/mantenimiento_807_con_espera.sql < /dev/null > /tmp/mant807.out 2>&1 & sleep 5;
+   sqldba <<'SQL'
+   SELECT sid, serial#, status, last_call_et AS seg_inactiva, event FROM v$session WHERE username = 'U8' ORDER BY sid;
+   BEGIN FOR s IN (SELECT sid, serial# FROM v$session WHERE module = 'INC-807' AND action = 'cobro') LOOP
+     DBMS_OUTPUT.PUT_LINE('ALTER SYSTEM KILL SESSION ''' || s.sid || ',' || s.serial# || ''' IMMEDIATE');
+     EXECUTE IMMEDIATE 'ALTER SYSTEM KILL SESSION ''' || s.sid || ',' || s.serial# || ''' IMMEDIATE';
+   END LOOP; END;
+   /
+   SQL
+   
+   wait
+   grep -av '^\(SQL\*Plus\|Version\|Copyright\|Connected\|Oracle AI\|Last Successful\|Disconnected\|$\)' /tmp/mant807.out;
+   sqldba <<'SQL'
+   SELECT column_name, data_type, data_length FROM dba_tab_columns WHERE owner = 'U8' AND table_name = 'PAGO_PENDIENTE' AND column_name = 'ESTADO';
+   SELECT COUNT(*) AS sesiones_con_la_tabla FROM v$locked_object lo JOIN dba_objects o ON o.object_id = lo.object_id WHERE o.owner = 'U8' AND o.object_name = 'PAGO_PENDIENTE';
+   SQL
+   
+
+-- Salida:
+
+
+
+       SID    SERIAL# STATUS   SEG_INACTIVA EVENT
+---------- ---------- -------- ------------ ----------------------------------------------------------------
+       211	 7772 INACTIVE		 19 SQL*Net message from client
+       223	 4127 ACTIVE		  5 enq: TM - contention
+
+2 rows selected.
+
+
+PL/SQL procedure successfully completed.
+
+Session altered.
+12:17:01 E025 U8@//localhost:1521/freepdb1> @/tmp/t8/mantenimiento_807.sql
+12:17:01 E025 U8@//localhost:1521/freepdb1> -- mantenimiento_807.sql · ventana del sábado: ampliar PAGO_PENDIENTE.ESTADO a 12 caracteres (ejecutar como U8)
+12:17:01 E025 U8@//localhost:1521/freepdb1> ALTER TABLE pago_pendiente MODIFY (estado VARCHAR2(12));
+Table altered.
+Elapsed: 00:00:05.34
+12:17:06 E025 U8@//localhost:1521/freepdb1> EXIT
+
+
+
+COLUMN_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+DATA_TYPE															 DATA_LENGTH
+-------------------------------------------------------------------------------------------------------------------------------- -----------
+ESTADO
+VARCHAR2																  12
+
+
+1 row selected.
+
+
+SESIONES_CON_LA_TABLA
+---------------------
+		    0
+
+1 row selected.

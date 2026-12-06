@@ -1,0 +1,14 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:11:53Z origen=t8/C13_validar
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:04:30 scn=10375152
+
+==================== C13 · validar · el pago de 100 € con la comisión a la 503 (a cero) ====================
+  0.8  APP | SQL> SET SERVEROUTPUT ON
+  0.8  APP | SQL> EXEC l8_pagar(501, 502, 100, 503)
+  0.8  APP | comisión pendiente: ORA-02290: check constraint (U8.CK_SALDO_NO_NEGATIVO) violated
+  0.8  APP | PAGO OK
+  0.8  APP | PL/SQL procedure successfully completed.
+OK    saldo de la 501 (1000 - 100) (900)
+OK    saldo de la 502 (1000 + 100) (1100)
+OK    saldo de la 503 (la comisión no se cobra) (0)
+OK    comisiones pendientes registradas (1)
+OK    L8_PAGAR usa SAVEPOINT (2)

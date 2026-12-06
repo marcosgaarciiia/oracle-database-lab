@@ -1,0 +1,11 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:16:55Z origen=t8/INC-807_t8-locks
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:16:12 scn=11381084
+-- Órdenes ejecutadas:
+   bash scripts/t8/t8.sh locks PAGO_PENDIENTE
+
+-- Salida:
+
+       SID USERNAME   MODULE   TYPE OBJETO           LMODE    REQUEST       BLOCK        SEG
+---------- ---------- -------- ---- ---------------- -------- -------- ---------- ----------
+       211 U8         INC-807  TX                    X(6)     -                 0          7
+       211 U8         INC-807  TM   PAGO_PENDIENTE   RX(3)    -                 0          7

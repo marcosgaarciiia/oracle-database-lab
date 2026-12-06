@@ -1,0 +1,10 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:16:57Z origen=t8/INC-807_t8-bloqueos
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:16:12 scn=11381092
+-- Órdenes ejecutadas:
+   bash scripts/t8/t8.sh bloqueos
+
+-- Salida:
+
+== Árbol de bloqueos (raíz = bloqueador; debajo, quien le espera)
+
+== Bloqueadores raíz y la orden para terminarlos (compruébalo antes: su transacción se DESHARÁ)
