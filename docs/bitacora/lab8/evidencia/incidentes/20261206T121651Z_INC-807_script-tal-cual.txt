@@ -1,0 +1,18 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:16:51Z origen=t8/INC-807_script-tal-cual
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:16:12 scn=11381083
+-- Órdenes ejecutadas:
+   docker exec "$CONT" cat /tmp/t8/mantenimiento_807.sql;
+   docker exec -e NLS_LANG "$CONT" sqlplus -L "$(u8c)" @/tmp/t8/mantenimiento_807.sql < /dev/null 2>&1 | grep -av '^\(SQL\*Plus\|Version\|Copyright\|Connected\|Oracle AI\|Last Successful\|Disconnected\|$\)'
+
+-- Salida:
+-- mantenimiento_807.sql · ventana del sábado: ampliar PAGO_PENDIENTE.ESTADO a 12 caracteres (ejecutar como U8)
+ALTER TABLE pago_pendiente MODIFY (estado VARCHAR2(12));
+ALTER TABLE pago_pendiente MODIFY (estado VARCHAR2(12))
+*
+ERROR at line 1:
+ORA-00054: Failed to acquire a lock (Type: "TM", Name: "DML", Description:
+"Synchronizes accesses to an object") because it is currently held by another
+session. The resource being locked can be identified by 73442 ("Table") and 0
+("operation")
+Help: https://docs.oracle.com/error-help/db/ora-00054/
+12:16:51 E025 U8@//localhost:1521/freepdb1> Disconnected from Oracle AI Database 26ai Free Release 23.26.3.0.0 - Develop, Learn, and Run for Free

@@ -1,0 +1,21 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:17:33Z origen=t8/INC-805_carga-y-transacciones
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:16:12 scn=11381729
+-- Órdenes ejecutadas:
+   i805_carga > /tmp/c805.out 2>&1 & sleep 1;
+   $T8 transacciones;
+   wait;
+   cat /tmp/c805.out
+
+-- Salida:
+
+       SID    SERIAL# USERNAME   MODULE   STATUS    START_TIME            USED_UBLK  USED_UREC    UNDO_MB
+---------- ---------- ---------- -------- --------- -------------------- ---------- ---------- ----------
+        64       9299 U8         SQL*Plus ACTIVE    12/06/26 12:17:28          2123     201180       16.6
+
+200000 rows updated.
+
+Elapsed: 00:00:02.45
+
+Rollback complete.
+
+Elapsed: 00:00:01.51

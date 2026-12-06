@@ -1,0 +1,22 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:17:18Z origen=t8/INC-805_carga-falla
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:16:12 scn=11381519
+-- Órdenes ejecutadas:
+   sqlu8 <<'SQL'
+   UPDATE movimiento SET relleno = REVERSE(relleno);
+   ROLLBACK;
+   SQL
+   
+
+-- Salida:
+UPDATE movimiento SET relleno = REVERSE(relleno)
+*
+ERROR at line 1:
+ORA-30036: unable to extend segment by 8 in undo tablespace 'UNDO_L8'
+Help: https://docs.oracle.com/error-help/db/ora-30036/
+
+
+Elapsed: 00:00:01.43
+
+Rollback complete.
+
+Elapsed: 00:00:00.00
