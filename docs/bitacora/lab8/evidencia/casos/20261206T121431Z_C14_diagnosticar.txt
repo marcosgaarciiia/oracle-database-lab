@@ -1,0 +1,42 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:14:32Z origen=t8/C14_diagnosticar
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:04:30 scn=10375802
+
+==================== C14 · diagnosticar · 1) de dónde sale la foto: el undo de la PDB (tablespace y retención) ====================
+  0.5  DBA | SQL> SELECT name, value FROM v$parameter WHERE name IN ('undo_retention', 'undo_tablespace') ORDER BY name;
+  0.5  DBA | NAME                         VALUE
+  0.5  DBA | ---------------------------- --------------------
+  0.5  DBA | undo_retention               900
+  0.5  DBA | undo_tablespace              UNDOTBS1
+  0.5  DBA | 2 rows selected.
+
+==================== C14 · diagnosticar · 2) el mismo informe con SERIALIZABLE: toda la transacción ve la foto del primer SELECT ====================
+  1.3  R   | SQL> SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+  1.3  R   | Transaction set.
+  1.3  R   | SQL> VARIABLE t1 NUMBER
+  1.3  R   | SQL> EXEC SELECT SUM(saldo) INTO :t1 FROM cuenta
+  1.3  R   | PL/SQL procedure successfully completed.
+  1.3  R   | SQL> EXEC DBMS_SESSION.SLEEP(3)
+  2.6  W   | SQL> UPDATE cuenta SET saldo = saldo + 500 WHERE id_cuenta = 1;
+  2.6  W   | 1 row updated.
+  2.6  W   | SQL> COMMIT;
+  2.6  W   | Commit complete.
+  4.3  R   | PL/SQL procedure successfully completed.
+  4.3  R   | SQL> SELECT 'DIFERENCIA=' || (SUM(saldo) - :t1) AS cuadre FROM cuenta;
+  4.3  R   | CUADRE
+  4.3  R   | ---------------------------------------------------
+  4.3  R   | DIFERENCIA=0
+  4.4  R   | 1 row selected.
+  4.4  R   | SQL> COMMIT;
+  4.4  R   | Commit complete.
+
+==================== C14 · diagnosticar · 3) READ ONLY: la misma foto y, además, prohíbe escribir (ORA-01456) ====================
+  5.0  R   | SQL> SET TRANSACTION READ ONLY;
+  5.0  R   | Transaction set.
+  5.0  R   | SQL> UPDATE cuenta SET saldo = saldo WHERE id_cuenta = 1;
+  5.0  R   | UPDATE cuenta SET saldo = saldo WHERE id_cuenta = 1
+  5.0  R   |        *
+  5.0  R   | ERROR at line 1:
+  5.1  R   | ORA-01456: may not perform insert, delete, update operation inside a READ ONLY transaction
+  5.1  R   | Help: https://docs.oracle.com/error-help/db/ora-01456/
+  5.1  R   | SQL> COMMIT;
+  5.1  R   | Commit complete.
