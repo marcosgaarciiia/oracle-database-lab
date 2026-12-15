@@ -1,0 +1,6 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:16:50Z origen=t8/INC-807_verificar
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:16:12 scn=11381076
+== INC-807 · verificar · alumno E025 · semilla 25
+OK    Incidente INC-807 roto para E025 (semilla 25) el 2026-12-06 12:16 · ESTADO a VARCHAR2(12)
+FALLO PAGO_PENDIENTE.ESTADO ampliada a VARCHAR2(12): hay '10', se esperaba '12'
+FALLO sesiones con PAGO_PENDIENTE bloqueada: hay '1', se esperaba '0'

@@ -1,0 +1,37 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:17:24Z origen=t8/INC-805_undo-antes
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:16:12 scn=11381523
+-- Órdenes ejecutadas:
+   sqldba <<'SQL'
+   COLUMN file_name FORMAT A70
+   SELECT name, value FROM v$parameter WHERE name IN ('undo_tablespace', 'undo_retention', 'undo_management');
+   SELECT tablespace_name, file_name, ROUND(bytes / 1048576) AS mb, autoextensible, ROUND(maxbytes / 1048576) AS max_mb
+     FROM dba_data_files WHERE tablespace_name = (SELECT UPPER(value) FROM v$parameter WHERE name = 'undo_tablespace');
+   SQL
+   
+
+-- Salida:
+
+
+
+NAME
+--------------------------------------------------------------------------------
+VALUE
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+undo_management
+AUTO
+
+undo_tablespace
+UNDO_L8
+
+undo_retention
+900
+
+
+3 rows selected.
+
+
+TABLESPACE_NAME 	       FILE_NAME								      MB AUT	 MAX_MB
+------------------------------ ---------------------------------------------------------------------- ---------- --- ----------
+UNDO_L8 		       /opt/oracle/product/26ai/dbhomeFree/dbs/undo_l8_01.dbf			      10 NO	      0
+
+1 row selected.

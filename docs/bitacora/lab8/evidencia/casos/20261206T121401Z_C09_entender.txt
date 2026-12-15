@@ -1,0 +1,23 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:14:02Z origen=t8/C09_entender
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:04:30 scn=10375733
+
+==================== C09 · entender · NOWAIT y un ALTER TABLE con transacciones abiertas ====================
+  0.5  APP | SQL> -- un segundo trabajador de cobros intenta el pago 1 sin esperar
+  0.5  APP | SQL> SELECT id_pago FROM pago_pendiente WHERE id_pago = 1 FOR UPDATE NOWAIT;
+  0.5  APP | SELECT id_pago FROM pago_pendiente WHERE id_pago = 1 FOR UPDATE NOWAIT
+  0.5  APP |                     *
+  0.5  APP | ERROR at line 1:
+  0.6  APP | ORA-00054: Failed to acquire a lock (Type: "TX", Name: "Transaction", Description: "Lock held by a transaction to allow other
+  0.6  APP | transactions to wait for it") because it is currently held by another session. The resource being locked can be identified by
+  0.6  APP | 655360 ("usn<<16 | slot") and 619 ("sequence")
+  0.6  APP | ORA-40097: Failure to acquire row lock, currently held by transaction ID 10.0.619
+  0.6  APP | Help: https://docs.oracle.com/error-help/db/ora-00054/
+  0.6  APP | SQL> -- el script de mantenimiento: ampliar ESTADO a 12 caracteres
+  0.6  APP | SQL> ALTER TABLE pago_pendiente MODIFY (estado VARCHAR2(12));
+  0.6  APP | ALTER TABLE pago_pendiente MODIFY (estado VARCHAR2(12))
+  0.6  APP | *
+  0.7  APP | ERROR at line 1:
+  0.7  APP | ORA-00054: Failed to acquire a lock (Type: "TM", Name: "DML", Description: "Synchronizes accesses to an object") because it is
+  0.7  APP | currently held by another session. The resource being locked can be identified by 73442 ("Table") and 0 ("operation")
+  0.7  APP | Help: https://docs.oracle.com/error-help/db/ora-00054/
+  0.7       -- Los dos fallan al instante con ORA-00054 (resource busy): NOWAIT por diseño; el DDL, porque por defecto no espera

@@ -1,0 +1,39 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:12:39Z origen=t8/C02_provocar
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:04:30 scn=10375284
+
+==================== C02 · provocar · el procedimiento de producción y el lote nocturno ====================
+  0.9  DBA | SQL> CREATE OR REPLACE PROCEDURE u8.l8_transferir (p_origen NUMBER, p_destino NUMBER, p_importe NUMBER) AS
+  0.9  DBA |   2  BEGIN
+  0.9  DBA |   3    UPDATE u8.cuenta SET saldo = saldo - p_importe WHERE id_cuenta = p_origen;
+  0.9  DBA |   4    DBMS_SESSION.SLEEP(2);
+  0.9  DBA |   5    UPDATE u8.cuenta SET saldo = saldo + p_importe WHERE id_cuenta = p_destino;
+  0.9  DBA |   6  END;
+  0.9  DBA |   7  /
+  0.9  DBA | Procedure created.
+  0.9       -- El lote nocturno lanza dos transferencias cruzadas a la vez
+  1.4  L1  | SQL> EXEC DBMS_APPLICATION_INFO.SET_MODULE('L8-C02', 'lote L1')
+  1.4  L1  | PL/SQL procedure successfully completed.
+  1.5  L1  | SQL> DECLARE e VARCHAR2(60);
+  1.5  L1  |   2  BEGIN l8_transferir(201, 202, 10); INSERT INTO l8_lote VALUES (SYSTIMESTAMP, 'L1 201->202', 'OK'); COMMIT;
+  1.5  L1  |   3  EXCEPTION WHEN OTHERS THEN e := SUBSTR(SQLERRM, 1, 60); ROLLBACK;
+  1.5  L1  |   4    INSERT INTO l8_lote VALUES (SYSTIMESTAMP, 'L1 201->202', e); COMMIT; RAISE;
+  1.5  L1  |   5  END;
+  1.5  L1  |   6  /
+  2.2  L2  | SQL> EXEC DBMS_APPLICATION_INFO.SET_MODULE('L8-C02', 'lote L2')
+  2.2  L2  | PL/SQL procedure successfully completed.
+  2.2  L2  | SQL> DECLARE e VARCHAR2(60);
+  2.2  L2  |   2  BEGIN l8_transferir(202, 201, 20); INSERT INTO l8_lote VALUES (SYSTIMESTAMP, 'L2 202->201', 'OK'); COMMIT;
+  2.2  L2  |   3  EXCEPTION WHEN OTHERS THEN e := SUBSTR(SQLERRM, 1, 60); ROLLBACK;
+  2.2  L2  |   4    INSERT INTO l8_lote VALUES (SYSTIMESTAMP, 'L2 202->201', e); COMMIT; RAISE;
+  2.2  L2  |   5  END;
+  2.3  L2  |   6  /
+  7.4  L1  | DECLARE e VARCHAR2(60);
+  7.4  L2  | PL/SQL procedure successfully completed.
+  7.4  L1  | *
+  7.5  L1  | ERROR at line 1:
+  7.5  L1  | ORA-00060: deadlock detected while waiting for resource
+  7.5  L1  | ORA-06512: at line 4
+  7.5  L1  | ORA-06512: at "U8.L8_TRANSFERIR", line 5
+  7.5  L1  | ORA-06512: at line 2
+  7.5  L1  | Help: https://docs.oracle.com/error-help/db/ora-00060/
+  7.6       -- Siguiente fase: caso8 C02 entender

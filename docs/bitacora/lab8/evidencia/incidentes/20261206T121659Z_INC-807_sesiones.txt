@@ -1,0 +1,58 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:16:59Z origen=t8/INC-807_sesiones
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:16:12 scn=11381093
+-- Órdenes ejecutadas:
+   sqldba <<'SQL'
+   COLUMN module FORMAT A10
+   COLUMN action FORMAT A10
+   COLUMN event FORMAT A40
+   SELECT s.sid, s.serial#, s.module, s.action, s.status, s.last_call_et AS seg_inactiva, s.event, t.start_time AS transaccion_desde
+     FROM v$session s LEFT JOIN v$transaction t ON t.addr = s.taddr
+    WHERE s.username = 'U8' ORDER BY s.sid;
+   SELECT lo.session_id AS sid, o.object_name, DECODE(lo.locked_mode, 2, 'RS (2)', 3, 'RX (3)', 4, 'S (4)', 5, 'SRX (5)', 6, 'X (6)', lo.locked_mode) AS modo
+     FROM v$locked_object lo JOIN dba_objects o ON o.object_id = lo.object_id WHERE o.owner = 'U8' AND o.object_name = 'PAGO_PENDIENTE';
+   SELECT name, value FROM v$parameter WHERE name IN ('ddl_lock_timeout', 'max_idle_blocker_time');
+   SELECT column_name, data_type, data_length FROM dba_tab_columns WHERE owner = 'U8' AND table_name = 'PAGO_PENDIENTE' AND column_name = 'ESTADO';
+   SQL
+   
+
+-- Salida:
+
+
+
+       SID    SERIAL# MODULE	 ACTION     STATUS   SEG_INACTIVA EVENT 				   TRANSACCION_DESDE
+---------- ---------- ---------- ---------- -------- ------------ ---------------------------------------- --------------------
+       211	 7772 INC-807	 cobro	    INACTIVE	       12 SQL*Net message from client		   12/06/26 12:16:46
+
+1 row selected.
+
+
+       SID OBJECT_NAME															    MODO
+---------- -------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+       211 PAGO_PENDIENTE														    RX (3)
+
+1 row selected.
+
+
+NAME
+--------------------------------------------------------------------------------
+VALUE
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+max_idle_blocker_time
+0
+
+ddl_lock_timeout
+0
+
+
+2 rows selected.
+
+
+COLUMN_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+DATA_TYPE															 DATA_LENGTH
+-------------------------------------------------------------------------------------------------------------------------------- -----------
+ESTADO
+VARCHAR2																  10
+
+
+1 row selected.

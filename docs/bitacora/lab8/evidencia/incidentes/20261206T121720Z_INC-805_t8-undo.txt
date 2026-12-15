@@ -1,0 +1,28 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:17:20Z origen=t8/INC-805_t8-undo
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:16:12 scn=11381520
+-- Órdenes ejecutadas:
+   bash scripts/t8/t8.sh undo
+
+-- Salida:
+
+NAME                         VALUE
+---------------------------- --------------------
+temp_undo_enabled            FALSE
+undo_retention               900
+undo_tablespace              UNDO_L8
+
+TABLESPACE_N         MB AUT     MAX_MB RETENTION
+------------ ---------- --- ---------- -----------
+UNDOTBS1            490 YES   33554432 NOGUARANTEE
+UNDO_L8              10 NO           0 NOGUARANTEE
+
+TABLESPACE_N STATUS            MB
+------------ --------- ----------
+UNDOTBS1     EXPIRED          356
+UNDOTBS1     UNEXPIRED         17
+UNDO_L8      EXPIRED           .5
+UNDO_L8      UNEXPIRED        8.5
+
+DESDE HASTA   UNDOBLKS   TXNCOUNT MAXQUERYLEN RETENCION_AJUSTADA  ORA_01555  ORA_30036
+----- ----- ---------- ---------- ----------- ------------------ ---------- ----------
+12:16 12:17      14022        463           0                 27          0          2

@@ -1,0 +1,17 @@
+== EVIDENCIA alumno=E025 hora=2026-12-06T12:13:34Z origen=t8/C04_provocar
+== EVIDENCIA contenedor=2aaaadf41294 dbid=1509902213 arranque=2026-12-06T12:04:30 scn=10375649
+
+==================== C04 · provocar · el procedimiento de ingresos en producción ====================
+  0.5  DBA | SQL> CREATE OR REPLACE PROCEDURE u8.l8_ingresar (p_cuenta NUMBER, p_importe NUMBER) AS
+  0.5  DBA |   2    v_saldo NUMBER;
+  0.5  DBA |   3  BEGIN
+  0.5  DBA |   4    SELECT saldo INTO v_saldo FROM u8.cuenta WHERE id_cuenta = p_cuenta; -- 1) leer
+  0.5  DBA |   5    DBMS_SESSION.SLEEP(1); -- 2) antifraude
+  0.5  DBA |   6    UPDATE u8.cuenta SET saldo = v_saldo + p_importe WHERE id_cuenta = p_cuenta; -- 3) escribir
+  0.5  DBA |   7    COMMIT;
+  0.6  DBA |   8  END;
+  0.6  DBA |   9  /
+  0.6  DBA | Procedure created.
+  0.6  DBA | SQL> SHOW ERRORS
+  0.6  DBA | No errors.
+  0.6       -- Siguiente fase: caso8 C04 entender
